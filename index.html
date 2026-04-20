@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Management System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-info: #e6f1fb;
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b67;
+      --text-tertiary: #9e9e9a;
+      --border-light: rgba(0,0,0,0.12);
+      --border-mid: rgba(0,0,0,0.22);
+      --blue: #185FA5;
+      --blue-dark: #0C447C;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1e1e1c;
+        --bg-secondary: #2a2a28;
+        --bg-info: #0c2a42;
+        --text-primary: #f0ede6;
+        --text-secondary: #a8a8a4;
+        --text-tertiary: #6e6e6a;
+        --border-light: rgba(255,255,255,0.10);
+        --border-mid: rgba(255,255,255,0.20);
+        --blue: #378ADD;
+        --blue-dark: #85B7EB;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 820px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+    header p  { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 520px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+    }
+    .stat-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+    .stat-val   { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+
+    .card {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .section-toggle h2 { font-size: 16px; font-weight: 500; }
+
+    .chevron {
+      font-size: 11px;
+      color: var(--text-secondary);
+      transition: transform 0.2s;
+      display: inline-block;
+    }
+    .chevron.open { transform: rotate(180deg); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+
+    input, select {
+      height: 36px;
+      padding: 0 10px;
+      font-size: 14px;
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      box-shadow: 0 0 0 2px rgba(55, 138, 221, 0.3);
+      border-color: var(--blue);
+    }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+
+    button {
+      height: 36px;
+      padding: 0 18px;
+      font-size: 14px;
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: var(--bg-secondary); }
+
+    button.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    button.primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+
+    button.danger { color: #A32D2D; border-color: #F7C1C1; }
+    button.danger:hover { background: #FCEBEB; }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .search-row input  { flex: 1; min-width: 160px; }
+    .search-row select { width: 190px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      table-layout: fixed;
+    }
+
+    th {
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 0.5px solid var(--border-light);
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 0.5px solid var(--border-light);
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-secondary); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge-prof  { background: #E6F1FB; color: #0C447C; }
+    .badge-assoc { background: #EAF3DE; color: #27500A; }
+    .badge-asst  { background: #FAEEDA; color: #633806; }
+    .badge-lect  { background: #FBEAF0; color: #72243E; }
+
+    .empty {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--text-tertiary);
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--blue);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 999;
+      font-family: inherit;
+    }
+    .toast.show { opacity: 1; }
+
+    .tbl-btn {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+    .actions { display: flex; gap: 5px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div>
+      <h1>Faculty Management System</h1>
+      <p>Add, manage and export faculty records</p>
+    </div>
+    <button onclick="exportCSV()" style="font-size:13px">Export CSV ↓</button>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Total faculty</div>
+      <div class="stat-val" id="s-total">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Departments</div>
+      <div class="stat-val" id="s-depts">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Professors</div>
+      <div class="stat-val" id="s-prof">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Lecturers</div>
+      <div class="stat-val" id="s-lect">0</div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Form -->
+  <div class="card">
+    <div class="section-toggle" onclick="toggleForm()">
+      <h2 id="form-title">Add faculty member</h2>
+      <span class="chevron open" id="chevron">▼</span>
+    </div>
+
+    <div id="form-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="fname">Full name *</label>
+          <input id="fname" type="text" placeholder="e.g. Dr. Priya Sharma">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="faculty@university.edu">
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input id="phone" type="text" placeholder="+91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label for="dept">Department *</label>
+          <select id="dept">
+            <option value="">Select department</option>
+            <option>Computer Science</option>
+            <option>Electronics</option>
+            <option>Mechanical</option>
+            <option>Civil</option>
+            <option>Mathematics</option>
+            <option>Physics</option>
+            <option>Chemistry</option>
+            <option>Management</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="desig">Designation *</label>
+          <select id="desig">
+            <option value="">Select designation</option>
+            <option>Professor</option>
+            <option>Associate Professor</option>
+            <option>Assistant Professor</option>
+            <option>Lecturer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="exp">Experience (years)</label>
+          <input id="exp" type="number" min="0" placeholder="e.g. 8">
+        </div>
+        <div class="form-group">
+          <label for="qual">Qualification</label>
+          <input id="qual" type="text" placeholder="e.g. Ph.D, M.Tech">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" onclick="submitFaculty()" id="submit-btn">Submit faculty</button>
+        <button onclick="clearForm()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+      <h2 style="font-size:16px;font-weight:500">Faculty records</h2>
+      <span id="record-count" style="font-size:13px;color:var(--text-secondary)"></span>
+    </div>
+
+    <div class="search-row">
+      <input id="search" type="text" placeholder="Search by name, dept, designation..." oninput="renderTable()">
+      <select id="filter-dept" onchange="renderTable()">
+        <option value="">All departments</option>
+        <option>Computer Science</option>
+        <option>Electronics</option>
+        <option>Mechanical</option>
+        <option>Civil</option>
+        <option>Mathematics</option>
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Management</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%">Name</th>
+            <th style="width:18%">Department</th>
+            <th style="width:18%">Designation</th>
+            <th style="width:10%">Exp.</th>
+            <th style="width:16%">Qualification</th>
+            <th style="width:16%">Contact</th>
+            <th style="width:10%">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="empty" class="empty" style="display:none">
+        No faculty records found. Add one above.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────
+  let faculty = JSON.parse(localStorage.getItem('fms_faculty') || '[]');
+  let editId   = null;
+  let formOpen = true;
+
+  // ── Persistence ────────────────────────────────────────────────
+  function save() {
+    localStorage.setItem('fms_faculty', JSON.stringify(faculty));
+  }
+
+  // ── Toggle form ────────────────────────────────────────────────
+  function toggleForm() {
+    formOpen = !formOpen;
+    document.getElementById('form-body').style.display = formOpen ? '' : 'none';
+    document.getElementById('chevron').className = 'chevron' + (formOpen ? ' open' : '');
+  }
+
+  // ── Badge helper ───────────────────────────────────────────────
+  function badgeClass(d) {
+    return { 'Professor': 'badge-prof', 'Associate Professor': 'badge-assoc',
+             'Assistant Professor': 'badge-asst', 'Lecturer': 'badge-lect' }[d] || '';
+  }
+
+  // ── Render table ───────────────────────────────────────────────
+  function renderTable() {
+    const q  = document.getElementById('search').value.toLowerCase();
+    const fd = document.getElementById('filter-dept').value;
+    const tbody = document.getElementById('tbody');
+    const empty = document.getElementById('empty');
+
+    const filtered = faculty.filter(f =>
+      (!q  || [f.name, f.dept, f.desig, f.qual, f.email].some(v => (v||'').toLowerCase().includes(q))) &&
+      (!fd || f.dept === fd)
+    );
+
+    document.getElementById('record-count').textContent =
+      filtered.length + ' record' + (filtered.length !== 1 ? 's' : '');
+
+    if (!filtered.length) {
+      tbody.innerHTML = '';
+      empty.style.display = '';
+      return;
+    }
+
+    empty.style.display = 'none';
+    tbody.innerHTML = filtered.map(f => `
+      <tr>
+        <td title="${esc(f.name)}"><strong style="font-weight:500">${esc(f.name)}</strong></td>
+        <td title="${esc(f.dept)}">${esc(f.dept)}</td>
+        <td><span class="badge ${badgeClass(f.desig)}">${esc(f.desig)}</span></td>
+        <td>${f.exp ? f.exp + ' yrs' : '—'}</td>
+        <td title="${esc(f.qual||'')}">${esc(f.qual) || '—'}</td>
+        <td title="${esc(f.email||'')} ${esc(f.phone||'')}" style="font-size:12px;color:var(--text-secondary)">${esc(f.email)||'—'}</td>
+        <td><div class="actions">
+          <button class="tbl-btn" onclick="editFaculty('${f.id}')">Edit</button>
+          <button class="tbl-btn danger" onclick="deleteFaculty('${f.id}')">Del</button>
+        </div></td>
+      </tr>
+    `).join('');
+
+    updateStats();
+  }
+
+  // ── Stats ──────────────────────────────────────────────────────
+  function updateStats() {
+    document.getElementById('s-total').textContent = faculty.length;
+    document.getElementById('s-depts').textContent = new Set(faculty.map(f => f.dept).filter(Boolean)).size;
+    document.getElementById('s-prof').textContent  = faculty.filter(f => f.desig === 'Professor').length;
+    document.getElementById('s-lect').textContent  = faculty.filter(f => f.desig === 'Lecturer').length;
+  }
+
+  // ── Form helpers ───────────────────────────────────────────────
+  function getForm() {
+    return {
+      name:  document.getElementById('fname').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      dept:  document.getElementById('dept').value,
+      desig: document.getElementById('desig').value,
+      exp:   document.getElementById('exp').value,
+      qual:  document.getElementById('qual').value.trim(),
+    };
+  }
+
+  function fillForm(f) {
+    document.getElementById('fname').value = f.name  || '';
+    document.getElementById('email').value = f.email || '';
+    document.getElementById('phone').value = f.phone || '';
+    document.getElementById('dept').value  = f.dept  || '';
+    document.getElementById('desig').value = f.desig || '';
+    document.getElementById('exp').value   = f.exp   || '';
+    document.getElementById('qual').value  = f.qual  || '';
+  }
+
+  // ── Submit ─────────────────────────────────────────────────────
+  function submitFaculty() {
+    const f = getForm();
+    if (!f.name)  { showToast('Please enter a name');            return; }
+    if (!f.dept)  { showToast('Please select a department');     return; }
+    if (!f.desig) { showToast('Please select a designation');    return; }
+
+    if (editId) {
+      const idx = faculty.findIndex(x => x.id === editId);
+      if (idx > -1) faculty[idx] = { ...faculty[idx], ...f };
+      editId = null;
+    } else {
+      faculty.push({ ...f, id: Date.now().toString() });
+    }
+
+    save();
+    clearForm();
+    renderTable();
+    showToast('Faculty saved successfully');
+  }
+
+  function clearForm() {
+    fillForm({});
+    editId = null;
+    document.getElementById('form-title').textContent  = 'Add faculty member';
+    document.getElementById('submit-btn').textContent  = 'Submit faculty';
+  }
+
+  // ── Edit ───────────────────────────────────────────────────────
+  function editFaculty(id) {
+    const f = faculty.find(x => x.id === id);
+    if (!f) return;
+    editId = id;
+    fillForm(f);
+    document.getElementById('form-title').textContent = 'Edit faculty member';
+    document.getElementById('submit-btn').textContent = 'Update faculty';
+    if (!formOpen) toggleForm();
+    document.getElementById('fname').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Delete ─────────────────────────────────────────────────────
+  function deleteFaculty(id) {
+    if (!confirm('Delete this faculty record?')) return;
+    faculty = faculty.filter(x => x.id !== id);
+    save();
+    renderTable();
+    showToast('Faculty record deleted');
+  }
+
+  // ── Export CSV ─────────────────────────────────────────────────
+  function exportCSV() {
+    if (!faculty.length) { showToast('No records to export'); return; }
+    const headers = ['Name', 'Email', 'Phone', 'Department', 'Designation', 'Experience (yrs)', 'Qualification'];
+    const rows = faculty.map(f =>
+      [f.name, f.email, f.phone, f.dept, f.desig, f.exp, f.qual]
+        .map(v => `"${(v || '').replace(/"/g, '""')}"`)
+        .join(',')
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'faculty_data.csv';
+    a.click();
+    showToast('CSV exported');
+  }
+
+  // ── Toast ──────────────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ── Escape HTML ────────────────────────────────────────────────
+  function esc(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Init ───────────────────────────────────────────────────────
+  renderTable();
+  updateStats();
+</script>
+</body>
+</html>
